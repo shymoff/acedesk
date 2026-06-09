@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${pageTitle} + ' - Korty Tenisowe'">Korty Tenisowe</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">🎾</span>
+        <a th:href="@{/}" class="brand-link">TennisCourt Manager</a>
+    </div>
+    <ul class="nav-links">
+        <li><a th:href="@{/}" th:classappend="${#httpServletRequest.requestURI == '/'} ? 'active'">Dashboard</a></li>
+        <li><a th:href="@{/courts}" th:classappend="${#httpServletRequest.requestURI.startsWith('/courts')} ? 'active'">Korty</a></li>
+        <li><a th:href="@{/reservations}" th:classappend="${#httpServletRequest.requestURI.startsWith('/reservations')} ? 'active'">Rezerwacje</a></li>
+        <li><a th:href="@{/reservations/calendar}" class="btn-nav">Kalendarz</a></li>
+    </ul>
+</nav>
+
+<main class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <th:block th:replace="${~{::content}}"></th:block>
+</main>
+
+<footer>
+    <p>TennisCourt Manager &copy; 2026</p>
+</footer>
+
+</body>
+</html>

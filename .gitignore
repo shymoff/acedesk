@@ -1,0 +1,22 @@
+# Maven
+target/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# Logi
+*.log
+
+# Baza danych H2
+data/*.mv.db
+data/*.trace.db
+
+# Claude Code
+.claude/
+
+# System
+.DS_Store
+Thumbs.db

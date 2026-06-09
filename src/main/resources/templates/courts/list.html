@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Korty - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/nav :: navbar('courts')}"></nav>
+
+<main class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+
+    <div class="page-header">
+        <h1>Zarządzanie kortami</h1>
+        <a th:href="@{/courts/new}" class="btn btn-primary">+ Dodaj kort</a>
+    </div>
+
+    <div th:if="${courts.isEmpty()}" class="empty-state card">
+        <div class="empty-icon">🏟️</div>
+        <p>Brak kortów w systemie</p>
+        <br/>
+        <a th:href="@{/courts/new}" class="btn btn-primary">Dodaj pierwszy kort</a>
+    </div>
+
+    <div class="court-grid" th:unless="${courts.isEmpty()}">
+        <div th:each="court : ${courts}"
+             class="court-card"
+             th:classappend="${!court.active} ? 'inactive'">
+            <div class="court-body">
+                <div class="court-name" th:text="${court.name}">Kort</div>
+                <div class="court-detail">
+                    🎾
+                    <span class="badge"
+                          th:classappend="'badge-' + ${court.surface.name().toLowerCase()}"
+                          th:text="${court.surface.label}">-</span>
+                    <span th:if="${court.indoor}" class="badge badge-indoor">Hala</span>
+                </div>
+                <div class="court-price" th:text="${court.pricePerHour} + ' zł / h'">0 zł</div>
+                <div class="court-detail">
+                    <span th:if="${court.active}" class="badge badge-active">Aktywny</span>
+                    <span th:unless="${court.active}" class="badge badge-inactive">Nieaktywny</span>
+                </div>
+            </div>
+            <div class="court-actions">
+                <a th:href="@{/reservations/new(courtId=${court.id})}"
+                   th:if="${court.active}"
+                   class="btn btn-primary btn-sm">Rezerwuj</a>
+                <a th:href="@{/courts/{id}/edit(id=${court.id})}"
+                   class="btn btn-secondary btn-sm">Edytuj</a>
+                <form th:action="@{/courts/{id}/toggle(id=${court.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-warning btn-sm"
+                            th:text="${court.active} ? 'Dezaktywuj' : 'Aktywuj'">Toggle</button>
+                </form>
+                <form th:action="@{/courts/{id}/delete(id=${court.id})}" method="post" style="display:inline"
+                      onsubmit="return confirm('Czy na pewno chcesz usunąć ten kort?')">
+                    <button type="submit" class="btn btn-danger btn-sm">Usuń</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>

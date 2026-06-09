@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pl">
+<body>
+
+<nav class="navbar" th:fragment="navbar(active)">
+    <div class="nav-brand">
+        <span class="nav-icon">🎾</span>
+        <a th:href="@{/}" class="brand-link">AceDesk</a>
+    </div>
+    <ul class="nav-links">
+        <li><a th:href="@{/}" th:classappend="${active == 'home'} ? 'active'">Dashboard</a></li>
+        <li sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/courts}" th:classappend="${active == 'courts'} ? 'active'">Korty</a>
+        </li>
+        <li><a th:href="@{/reservations}" th:classappend="${active == 'reservations'} ? 'active'"
+               sec:authorize="isAuthenticated()">
+            <span sec:authorize="hasRole('ADMIN')">Rezerwacje</span>
+            <span sec:authorize="!hasRole('ADMIN')">Moje rezerwacje</span>
+        </a></li>
+        <li sec:authorize="isAuthenticated()">
+            <a th:href="@{/reservations/calendar}"
+               th:classappend="'btn-nav' + (${active == 'calendar'} ? ' active' : '')">Kalendarz</a>
+        </li>
+        <li sec:authorize="isAuthenticated()" class="nav-user">
+            <span class="nav-username">👤 <span sec:authentication="name">user</span></span>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button type="submit" class="btn btn-secondary btn-sm">Wyloguj</button>
+            </form>
+        </li>
+        <li sec:authorize="!isAuthenticated()"><a th:href="@{/login}">Logowanie</a></li>
+        <li sec:authorize="!isAuthenticated()"><a th:href="@{/register}" class="btn-nav">Rejestracja</a></li>
+    </ul>
+</nav>
+
+</body>
+</html>

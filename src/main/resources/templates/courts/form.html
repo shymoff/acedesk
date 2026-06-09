@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Kort - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/nav :: navbar('courts')}"></nav>
+
+<main class="container">
+    <div class="page-header">
+        <h1 th:text="${court.id == null} ? 'Nowy kort' : 'Edytuj kort'">Kort</h1>
+        <a th:href="@{/courts}" class="btn btn-secondary">Wróć</a>
+    </div>
+
+    <div class="card form-card">
+        <div class="card-header" th:text="${court.id == null} ? 'Dane kortu' : 'Edycja: ' + ${court.name}">Dane</div>
+        <form th:action="@{/courts/save}" method="post" th:object="${court}">
+            <input type="hidden" th:field="*{id}"/>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Nazwa kortu</label>
+                    <input type="text" id="name" th:field="*{name}" placeholder="np. Kort 1"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="surface">Nawierzchnia</label>
+                    <select id="surface" th:field="*{surface}">
+                        <option value="">-- wybierz --</option>
+                        <option th:each="s : ${surfaces}"
+                                th:value="${s.name()}"
+                                th:text="${s.label}">-</option>
+                    </select>
+                    <span class="field-error" th:if="${#fields.hasErrors('surface')}" th:errors="*{surface}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="pricePerHour">Cena za godzinę (zł)</label>
+                    <input type="number" id="pricePerHour" th:field="*{pricePerHour}"
+                           step="0.01" min="1" placeholder="np. 60.00"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('pricePerHour')}" th:errors="*{pricePerHour}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-check">
+                        <input type="checkbox" th:field="*{indoor}"/>
+                        Kort kryty (hala)
+                    </label>
+                </div>
+
+                <div class="form-group" th:if="${court.id != null}">
+                    <label class="form-check">
+                        <input type="checkbox" th:field="*{active}"/>
+                        Aktywny
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Zapisz</button>
+                <a th:href="@{/courts}" class="btn btn-secondary">Anuluj</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>

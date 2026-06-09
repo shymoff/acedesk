@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Rejestracja - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">🎾</span>
+        <a th:href="@{/}" class="brand-link">AceDesk</a>
+    </div>
+    <ul class="nav-links">
+        <li><a th:href="@{/login}">Logowanie</a></li>
+        <li><a th:href="@{/register}" class="btn-nav active">Rejestracja</a></li>
+    </ul>
+</nav>
+
+<main class="container">
+    <div class="card form-card" style="max-width:480px; margin:2.5rem auto;">
+        <div class="card-header">Załóż konto</div>
+        <form th:action="@{/register}" method="post" th:object="${user}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="username">Login</label>
+                    <input type="text" id="username" th:field="*{username}" placeholder="np. jan.kowalski"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="password">Hasło</label>
+                    <input type="password" id="password" th:field="*{password}"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="fullName">Imię i nazwisko</label>
+                    <input type="text" id="fullName" th:field="*{fullName}" placeholder="np. Jan Kowalski"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Telefon (9 cyfr)</label>
+                    <input type="tel" id="phone" th:field="*{phone}" placeholder="np. 600123456" maxlength="9"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Zarejestruj się</button>
+                <a th:href="@{/login}" class="btn btn-secondary">Mam już konto</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>

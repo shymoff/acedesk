@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Dashboard - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/nav :: navbar('home')}"></nav>
+
+<main class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="page-header">
+        <h1 th:text="${admin} ? 'Panel administratora' : 'Witaj, ' + ${currentUser.fullName}">Dashboard</h1>
+        <a th:href="@{/reservations/calendar}" class="btn btn-primary">+ Nowa rezerwacja</a>
+    </div>
+
+    <!-- ===== Panel użytkownika ===== -->
+    <div th:unless="${admin}">
+        <div class="card" style="margin-bottom:1.4rem;">
+            <div class="card-header">Moje nadchodzące rezerwacje</div>
+            <div th:if="${myUpcoming.isEmpty()}" class="empty-state">
+                <div class="empty-icon">📅</div>
+                <p>Nie masz nadchodzących rezerwacji.</p>
+                <br/>
+                <a th:href="@{/reservations/calendar}" class="btn btn-primary">Zarezerwuj kort</a>
+            </div>
+            <div class="table-wrap" th:unless="${myUpcoming.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr><th>Data</th><th>Godzina</th><th>Kort</th><th>Kwota</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${myUpcoming}">
+                        <td th:text="${#temporals.format(r.date, 'dd.MM.yyyy')}">-</td>
+                        <td th:text="${r.startTime} + ' - ' + ${r.endTime}">-</td>
+                        <td th:text="${r.court.name}">-</td>
+                        <td th:text="${r.totalPrice} + ' zł'">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Dostępne korty</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Nazwa</th><th>Nawierzchnia</th><th>Cena/h</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${courts}">
+                        <td th:text="${c.name}">-</td>
+                        <td><span class="badge" th:classappend="'badge-' + ${c.surface.name().toLowerCase()}"
+                                  th:text="${c.surface.label}">-</span></td>
+                        <td th:text="${c.pricePerHour} + ' zł'">-</td>
+                        <td><a th:href="@{/reservations/new(courtId=${c.id})}" class="btn btn-primary btn-sm">Rezerwuj</a></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== Panel administratora ===== -->
+    <div th:if="${admin}">
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">&#127967;</div>
+            <div>
+                <div class="stat-value" th:text="${courts.size()}">0</div>
+                <div class="stat-label">Aktywne korty</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#128197;</div>
+            <div>
+                <div class="stat-value" th:text="${todayReservations.size()}">0</div>
+                <div class="stat-label">Rezerwacje dzis</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#128203;</div>
+            <div>
+                <div class="stat-value" th:text="${allReservations.size()}">0</div>
+                <div class="stat-label">Lacznie rezerwacji</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">&#128176;</div>
+            <div>
+                <div class="stat-value" th:text="${#numbers.formatDecimal(totalRevenue, 1, 'COMMA', 2, 'POINT')} + ' zl'">0 zl</div>
+                <div class="stat-label">Przychod ogolnie</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- Today's reservations -->
+        <div class="card">
+            <div class="card-header">
+                Rezerwacje na dzis
+                (<span th:text="${#temporals.format(today, 'dd.MM.yyyy')}">-</span>)
+            </div>
+            <div th:if="${todayReservations.isEmpty()}" class="empty-state">
+                <div class="empty-icon">&#127934;</div>
+                <p>Brak rezerwacji na dzis</p>
+            </div>
+            <div class="table-wrap" th:unless="${todayReservations.isEmpty()}">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Godzina</th>
+                        <th>Kort</th>
+                        <th>Gracz</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${todayReservations}">
+                        <td th:text="${r.startTime} + ' - ' + ${r.endTime}">-</td>
+                        <td th:text="${r.court.name}">-</td>
+                        <td th:text="${r.playerName}">-</td>
+                        <td>
+                            <span th:classappend="${r.status.name() == 'ACTIVE'} ? 'badge-active' : 'badge-cancelled'"
+                                  class="badge" th:text="${r.status.label}">-</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Courts overview -->
+        <div class="card">
+            <div class="card-header">Korty</div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Nazwa</th>
+                        <th>Nawierzchnia</th>
+                        <th>Cena/h</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${courts}">
+                        <td th:text="${c.name}">-</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="'badge-' + ${c.surface.name().toLowerCase()}"
+                                  th:text="${c.surface.label}">-</span>
+                        </td>
+                        <td th:text="${c.pricePerHour} + ' zl'">-</td>
+                        <td>
+                            <a th:href="@{/reservations/new(courtId=${c.id})}" class="btn btn-primary btn-sm">Rezerwuj</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>

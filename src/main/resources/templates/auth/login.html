@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Logowanie - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-icon">🎾</span>
+        <a th:href="@{/}" class="brand-link">AceDesk</a>
+    </div>
+    <ul class="nav-links">
+        <li><a th:href="@{/login}" class="active">Logowanie</a></li>
+        <li><a th:href="@{/register}" class="btn-nav">Rejestracja</a></li>
+    </ul>
+</nav>
+
+<main class="container">
+    <div th:if="${param.registered}" class="alert alert-success">Konto utworzone — możesz się zalogować.</div>
+    <div th:if="${param.logout}" class="alert alert-success">Wylogowano pomyślnie.</div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="card form-card" style="max-width:420px; margin:2.5rem auto;">
+        <div class="card-header">Zaloguj się</div>
+        <form th:action="@{/login}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="username">Login</label>
+                    <input type="text" id="username" name="username" required autofocus placeholder="np. admin"/>
+                </div>
+                <div class="form-group">
+                    <label for="password">Hasło</label>
+                    <input type="password" id="password" name="password" required/>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Zaloguj</button>
+                <a th:href="@{/register}" class="btn btn-secondary">Załóż konto</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Rezerwacje - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/nav :: navbar('reservations')}"></nav>
+
+<main class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}"   class="alert alert-error"   th:text="${error}"></div>
+
+    <div class="page-header">
+        <h1 th:text="${admin} ? 'Wszystkie rezerwacje' : 'Moje rezerwacje'">Rezerwacje</h1>
+        <a th:href="@{/reservations/calendar}" class="btn btn-primary">+ Nowa rezerwacja</a>
+    </div>
+
+    <div th:if="${reservations.isEmpty()}" class="card empty-state">
+        <div class="empty-icon">📅</div>
+        <p>Brak rezerwacji w systemie</p>
+        <br/>
+        <a th:href="@{/reservations/calendar}" class="btn btn-primary">Dodaj pierwszą rezerwację</a>
+    </div>
+
+    <div class="card" th:unless="${reservations.isEmpty()}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Data</th>
+                    <th>Godzina</th>
+                    <th>Kort</th>
+                    <th>Gracz</th>
+                    <th>Telefon</th>
+                    <th>Kwota</th>
+                    <th>Status</th>
+                    <th>Akcje</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reservations}">
+                    <td th:text="${r.id}">-</td>
+                    <td th:text="${#temporals.format(r.date, 'dd.MM.yyyy')}">-</td>
+                    <td th:text="${r.startTime} + ' – ' + ${r.endTime}">-</td>
+                    <td th:text="${r.court.name}">-</td>
+                    <td th:text="${r.playerName}">-</td>
+                    <td th:text="${r.phone}">-</td>
+                    <td th:text="${r.totalPrice} + ' zł'">-</td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${r.status.name() == 'ACTIVE'} ? 'badge-active' : 'badge-cancelled'"
+                              th:text="${r.status.label}">-</span>
+                    </td>
+                    <td>
+                        <form th:if="${r.status.name() == 'ACTIVE'}"
+                              th:action="@{/reservations/{id}/cancel(id=${r.id})}" method="post"
+                              style="display:inline"
+                              onsubmit="return confirm('Anulować tę rezerwację?')">
+                            <button type="submit" class="btn btn-danger btn-sm">Anuluj</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>

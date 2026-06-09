@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Nowa rezerwacja - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/nav :: navbar('reservations')}"></nav>
+
+<main class="container">
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="page-header">
+        <h1>Nowa rezerwacja</h1>
+        <a th:href="@{/reservations}" class="btn btn-secondary">Wróć</a>
+    </div>
+
+    <div class="card form-card">
+        <div class="card-header">Dane rezerwacji</div>
+        <form th:action="@{/reservations/save}" method="post" th:object="${reservation}">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="court">Kort</label>
+                    <select id="court" name="court.id" required>
+                        <option value="">-- wybierz kort --</option>
+                        <option th:each="c : ${courts}"
+                                th:value="${c.id}"
+                                th:text="${c.name + ' (' + c.surface.label + ') – ' + c.pricePerHour + ' zł/h'}"
+                                th:selected="${reservation.court != null and reservation.court.id == c.id}">-</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Rezerwujący</label>
+                    <input type="text" th:value="${currentUser != null ? currentUser.fullName + ' • ' + currentUser.phone : ''}"
+                           disabled/>
+                    <small style="color:#777;">Dane pobierane z Twojego konta</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="date">Data</label>
+                    <input type="date" id="date" th:field="*{date}" th:min="${today}"/>
+                    <span class="field-error" th:if="${#fields.hasErrors('date')}" th:errors="*{date}"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startTime">Godzina rozpoczęcia</label>
+                        <input type="time" id="startTime" th:field="*{startTime}" step="1800"/>
+                        <span class="field-error" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="endTime">Godzina zakończenia</label>
+                        <input type="time" id="endTime" th:field="*{endTime}" step="1800"/>
+                        <span class="field-error" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Zarezerwuj</button>
+                <a th:href="@{/reservations}" class="btn btn-secondary">Anuluj</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>

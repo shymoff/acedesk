@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="pl">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Kalendarz - AceDesk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+
+<nav th:replace="~{fragments/nav :: navbar('calendar')}"></nav>
+
+<main class="container">
+    <div class="calendar-header">
+        <a th:href="@{/reservations/calendar(date=${prevDate})}" class="btn btn-secondary">&larr; Poprzedni</a>
+        <div class="calendar-date"
+             th:text="${#temporals.format(selectedDate, 'EEEE, dd MMMM yyyy', new java.util.Locale('pl'))}">-</div>
+        <a th:href="@{/reservations/calendar(date=${nextDate})}" class="btn btn-secondary">Nastepny &rarr;</a>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+        <form th:action="@{/reservations/calendar}" method="get" style="display:flex; gap:.7rem; align-items:center;">
+            <input type="date" name="date"
+                   th:value="${selectedDate}"
+                   style="padding:.45rem .8rem; border:1.5px solid #ccc; border-radius:8px; font-size:.95rem;"/>
+            <button type="submit" class="btn btn-primary btn-sm">Przejdz</button>
+        </form>
+    </div>
+
+    <div class="slot-legend">
+        <span><span class="legend-box" style="background:var(--green-pale); border:1.5px solid var(--green-light);"></span>Wolne (kliknij, aby zarezerwować)</span>
+        <span><span class="legend-box" style="background:var(--red-pale); border:1.5px solid #ef9a9a;"></span>Zajęte</span>
+    </div>
+
+    <div th:each="court : ${courts}" class="card" style="margin-bottom:1.2rem;">
+        <div class="card-header">
+            <span th:text="${court.name + ' · ' + court.surface.label + ' · ' + court.pricePerHour + ' zł/h'}">Kort</span>
+        </div>
+
+        <div class="slots">
+            <th:block th:each="slot : ${slotsByCourt[court.id]}">
+                <a th:if="${!slot.taken}"
+                   th:href="@{/reservations/new(courtId=${court.id}, date=${selectedDate}, start=${slot.start}, end=${slot.end})}"
+                   class="slot slot-free">
+                    <span th:text="${slot.label}">08:00–09:00</span>
+                    <small>wolne</small>
+                </a>
+                <span th:if="${slot.taken}" class="slot slot-taken">
+                    <span th:text="${slot.label}">08:00–09:00</span>
+                    <small sec:authorize="hasRole('ADMIN')" th:text="${slot.reservation.playerName}">—</small>
+                    <small sec:authorize="!hasRole('ADMIN')">zajęte</small>
+                </span>
+            </th:block>
+        </div>
+    </div>
+
+    <div th:if="${courts.isEmpty()}" class="card empty-state">
+        <div class="empty-icon">&#127967;</div>
+        <p>Brak aktywnych kortow. <a th:href="@{/courts/new}">Dodaj kort</a></p>
+    </div>
+</main>
+
+<footer><p>AceDesk &copy; 2026</p></footer>
+</body>
+</html>
